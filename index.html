@@ -233,10 +233,10 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
         function deletePhotoFromDB(i){if(db)db.transaction('photos',"readwrite").objectStore('photos').delete(i);}
         function clearPhotosDB(){if(db)db.transaction('photos',"readwrite").objectStore('photos').clear();}
         function saveMusicToDB(b){if(!db)return;const t=db.transaction('music',"readwrite");t.objectStore('music').put({id:'bgm',data:b});}
-        function loadMusicFromDB(){if(EXPORTED_DATA && EXPORTED_DATA.music) return Promise.resolve(dataURLtoBlob(EXPORTED_DATA.music)); if(!db)return Promise.resolve(null);return new Promise(r=>{db.transaction('music',"readonly").objectStore('music').get('bgm').onsuccess=e=>r(e.target.result?e.target.result.data:null)});}
+        function loadMusicFromDB(){if(EXPORTED_DATA && EXPORTED_DATA.music){const m=String(EXPORTED_DATA.music);return Promise.resolve(m.indexOf('data:')===0?dataURLtoBlob(m):m);} if(!db)return Promise.resolve(null);return new Promise(r=>{db.transaction('music',"readonly").objectStore('music').get('bgm').onsuccess=e=>r(e.target.result?e.target.result.data:null)});}
         function dataURLtoBlob(dataurl) { var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n); while(n--){ u8arr[n] = bstr.charCodeAt(n); } return new Blob([u8arr], {type:mime}); }
 
-        let scene, camera, renderer, composer, mainGroup, particleSystem=[], photoMeshGroup=new THREE.Group(), snowInstancedMesh, snowDummy=new THREE.Object3D(), snowData=[], clock=new THREE.Clock(), handLandmarker, videoElement, caneTexture, bgmAudio=new Audio(); bgmAudio.loop=true; let isMusicPlaying=false;
+        let scene, camera, renderer, composer, mainGroup, particleSystem=[], photoMeshGroup=new THREE.Group(), snowInstancedMesh, snowDummy=new THREE.Object3D(), snowData=[], clock=new THREE.Clock(), handLandmarker, videoElement, caneTexture, bgmAudio=new Audio(); bgmAudio.loop=true; let isMusicPlaying=false; window.__bgm=bgmAudio;
 
         // ==== 紫色粒子光晕 ====
         let purplePoints=null, purpleSpd=null;
@@ -305,7 +305,8 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
             videos: [
                 { id:'v1', src:'video-1.mp4' },
                 { id:'v2', src:'video-2.mp4' }
-            ]
+            ],
+            music: 'music.wav'
         };
 
         function addVideoParticle(v){
@@ -363,7 +364,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
                 if(EXPORTED_DATA && EXPORTED_DATA.videos) EXPORTED_DATA.videos.forEach(x=>addVideoParticle(x)); 
                 
                 const ms=await loadMusicFromDB(); 
-                if(ms){ bgmAudio.src=URL.createObjectURL(ms); if(EXPORTED_DATA) { document.body.addEventListener('click', () => { if(!isMusicPlaying) toggleMusicPlay(); }, { once: true }); } updatePlayBtnUI(false); } 
+                if(ms){ bgmAudio.src=(typeof ms==='string')?ms:URL.createObjectURL(ms); bgmAudio.preload='metadata'; if(EXPORTED_DATA) { document.body.addEventListener('click', () => { if(!isMusicPlaying) toggleMusicPlay(); }, { once: true }); } updatePlayBtnUI(false); } 
             } catch(e){console.warn(e);}
             
             initMediaPipe(); 
