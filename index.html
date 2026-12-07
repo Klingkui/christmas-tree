@@ -368,7 +368,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
                 if(EXPORTED_DATA && EXPORTED_DATA.videos) EXPORTED_DATA.videos.forEach(x=>addVideoParticle(x)); 
                 
                 const ms=await loadMusicFromDB(); 
-                if(ms){ bgmAudio.src=(typeof ms==='string')?ms:URL.createObjectURL(ms); bgmAudio.preload='metadata'; updatePlayBtnUI(false); musicFabState(false); autoStartMusic(); } 
+                if(ms){ bgmAudio.src=(typeof ms==='string')?ms:URL.createObjectURL(ms); bgmAudio.preload='auto'; updatePlayBtnUI(false); musicFabState(false); autoStartMusic(); } 
             } catch(e){console.warn(e);}
             
             initMediaPipe(); 
